@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: PlayerBorder 2
-  m_Shader: {fileID: 4800000, guid: 6b665aac06c6bbb4287ee0421bfdce8d, type: 3}
+  m_Shader: {fileID: 4800000, guid: 099288ec312d1474ba346513d21cf739, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -1358,7 +1358,7 @@ Material:
     - _BumpMapPan: {r: 0, g: 0, b: 0, a: 0}
     - _ClearcoatMapPan: {r: 0, g: 0, b: 0, a: 0}
     - _ClippingMaskPan: {r: 0, g: 0, b: 0, a: 0}
-    - _Color: {r: 0.7490196, g: 0.06666667, b: 0.23921569, a: 1}
+    - _Color: {r: 0, g: 0.50980395, b: 0.047058824, a: 1}
     - _DecalColor: {r: 1, g: 1, b: 1, a: 1}
     - _DecalColor1: {r: 1, g: 1, b: 1, a: 1}
     - _DecalColor2: {r: 1, g: 1, b: 1, a: 1}

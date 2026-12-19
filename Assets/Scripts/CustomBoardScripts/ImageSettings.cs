@@ -20,6 +20,7 @@ public class ImageSettings : UdonSharpBehaviour
     public Material MissTurnMat;
     public Material DrinkWithHostMat;
     public Material ChooseSomeoneToDrinkMat;
+    public Material ChooseSwapMat;
     public Material GirlsDrinkMat;
     public Material GuysDrinkMat;
     public Material PatriotsDrinkMat;

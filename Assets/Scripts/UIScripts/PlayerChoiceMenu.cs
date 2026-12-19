@@ -54,6 +54,9 @@ public class PlayerChoiceMenu : UdonSharpBehaviour
     // for input before reaching it. Left null = no sound.
     public GameObject chooseDrinkAudio;
 
+    // Same idea for the swap menu (ChooseMode 1). Left null = no sound.
+    public GameObject chooseSwapAudio;
+
     bool promptLoaded = false;
     int activeButtonCount = 0;
     float choiceBarTimer = 0f;
@@ -150,6 +153,11 @@ public class PlayerChoiceMenu : UdonSharpBehaviour
         {
             chooseDrinkAudio.SetActive(false);
             chooseDrinkAudio.SetActive(true);
+        }
+        else if (gameVariables.ChooseMode == 1 && chooseSwapAudio != null)
+        {
+            chooseSwapAudio.SetActive(false);
+            chooseSwapAudio.SetActive(true);
         }
 
         PopulateButtons();

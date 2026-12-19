@@ -65,9 +65,15 @@ A multiplayer VRChat drinking board game built with UdonSharp. Players take turn
 
 ### Special features
 
-- **`AnyomBoard.cs`** (`GameController/`) — alternate board for player named "Anyom".
 - **`RunMikeyPlayer.cs`** (`Halloween/`) — jump-scare creature.
 - **`RunSanta.cs`** (`MiscScripts/`) — decorative cycling Santa.
+- **`IntroVideoSync.cs`** (`MiscScripts/`) — keys the game-start anthem animation to the master's video start. `IntroVideoSync_BoardGame.cs` is an unused duplicate.
+- **`GameLogDisplay.cs`**, **`RollTimerBar.cs`**, **`PlayerChoiceMenu.cs`**, **`PlayerChoiceButton.cs`** (`UIScripts/`) — game log panel, roll countdown bar with auto-roll, and the "choose a player" menu.
+
+### Scene and music player docs
+
+- `docs/scene-guide.md` — object-by-object map of the scene: what each root object and each child of `BoardGame` is, which are live vs. dormant vs. test scaffolding, the fixed child order of a space, and where every inspector reference points.
+- `docs/music-player.md` — the seven `USharpVideo - *` instances, the ToggleMusic → MusicPlayerEnabled → SetActive chain, the five references that define the active player, and the `BoardGame → Music Player Switcher` editor window.
 
 ## Scene hierarchy contract
 

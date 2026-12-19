@@ -41,7 +41,7 @@ If you (Claude) just edited a board JSON, remind the user to regenerate before d
 
 ## Known type strings
 
-`start`, `finish`, `mystery`, `drink`, `everyoneDrink`, `rollAgain`, `moveForward`, `moveBack`, `swapWithFirst`, `swapWithLast`, `missTurn`, `sendBackToStart`, `drinkWhatYouRoll`, `drinkWithHost`, `chooseSomeoneToDrink`, `girlsDrink`, `guysDrink`, `immuneFromDrinking`.
+`start`, `finish`, `mystery`, `drink`, `everyoneDrink`, `rollAgain`, `moveForward`, `moveBack`, `swapWithFirst`, `swapWithLast`, `missTurn`, `sendBackToStart`, `drinkWhatYouRoll`, `drinkWithHost`, `chooseSomeoneToDrink`, `chooseSwap`, `girlsDrink`, `guysDrink`, `immuneFromDrinking`.
 
 **Unknown type strings are silently ignored** by `ApplyEffect()` — no error, the space just has no effect. Double-check spelling before declaring success.
 

@@ -252,6 +252,7 @@ public class MysteryManager : UdonSharpBehaviour
         else if (type == "drinkWhatYouRoll") pendingSpaceSettings.DrinkWhatYouRoll = true;
         else if (type == "drinkWithHost") pendingSpaceSettings.DrinkWithHost = true;
         else if (type == "chooseSomeoneToDrink") pendingSpaceSettings.ChooseSomeoneToDrink = true;
+        else if (type == "chooseSwap") pendingSpaceSettings.ChooseSwap = true;
         else if (type == "girlsDrink") pendingSpaceSettings.GirlsDrink = true;
         else if (type == "guysDrink") pendingSpaceSettings.GuysDrink = true;
         else if (type == "patriotsDrink") pendingSpaceSettings.PatriotsDrink = true;
@@ -289,6 +290,7 @@ public class MysteryManager : UdonSharpBehaviour
         ss.MissTurn = false;
         ss.DrinkWithHost = false;
         ss.ChooseSomeoneToDrink = false;
+        ss.ChooseSwap = false;
         ss.GirlsDrink = false;
         ss.GuysDrink = false;
         ss.PatriotsDrink = false;
@@ -329,6 +331,7 @@ public class MysteryManager : UdonSharpBehaviour
         if (type == "drinkWhatYouRoll") return textSettings.DrinkWhatYouRollText;
         if (type == "drinkWithHost") return textSettings.DrinkWithHostText;
         if (type == "chooseSomeoneToDrink") return textSettings.ChooseSomeoneToDrinkText;
+        if (type == "chooseSwap") return textSettings.ChooseSwapText;
         if (type == "girlsDrink") return textSettings.GirlsDrinkText;
         if (type == "guysDrink") return textSettings.GuysDrinkText;
         if (type == "patriotsDrink") return textSettings.PatriotsDrinkText;
@@ -353,6 +356,7 @@ public class MysteryManager : UdonSharpBehaviour
         if (type == "drinkWhatYouRoll") return imageSettings.DrinkWhatYouRollMat;
         if (type == "drinkWithHost") return imageSettings.DrinkWithHostMat;
         if (type == "chooseSomeoneToDrink") return imageSettings.ChooseSomeoneToDrinkMat;
+        if (type == "chooseSwap") return imageSettings.ChooseSwapMat;
         if (type == "girlsDrink") return imageSettings.GirlsDrinkMat;
         if (type == "guysDrink") return imageSettings.GuysDrinkMat;
         if (type == "patriotsDrink") return imageSettings.PatriotsDrinkMat;

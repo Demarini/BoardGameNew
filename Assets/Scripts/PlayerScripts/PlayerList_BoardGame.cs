@@ -118,7 +118,7 @@ public class PlayerList_BoardGame : UdonSharpBehaviour
         GetSelfIndex();
         if (gameVariables.gameEnded)
         {
-            gameController.diceObjectInteract.SetActive(false);
+            gameController.DisableDiceObjectInteract();
             //updatePlayerCamerasOnSpace.ClearAllSpacesOfPictures();
             updateSpaces.ClearOutlineSpaces();
         }

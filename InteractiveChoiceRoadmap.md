@@ -37,6 +37,13 @@ switches on it.
 
 ## Feature A: Choose Someone to Swap (mode 1) — the easy one
 
+> **Status 2026-07-24: IMPLEMENTED** (type string `chooseSwap`, flag `SpaceSettings.ChooseSwap`,
+> resolve in `GameController.ResolveChooseSwap`). Audio: chooser hears a menu-open cue
+> (`PlayerChoiceMenu.chooseSwapAudio`); on resolve the target hears a personal cue
+> (`ChosenSwapPlayerIndex`+`ToggleChosenSwap` → `ChosenToSwap`) and everyone else hears the
+> global `ToggleSwapHappened` → `SwapHappened` (exclusive chain in ToggleGameAudio, target first).
+> Fixed-space swap test passed in ClientSim. Pending: wire the three new audio objects.
+
 Reuses everything above. ~A `ResolveChooseSwap` twin plus a new space type.
 
 1. **New space type `chooseSwap`** — `SpaceSettings.cs` bool flag; `UpdateBoard.cs` (`ApplyEffect`,

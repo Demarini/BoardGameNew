@@ -309,6 +309,40 @@ public class GameVariables_BoardGame : UdonSharpBehaviour
         }
         get => toggleChosenDrink;
     }
+    // Choose-swap resolve cues: the swapped target gets a personal cue (mirrors ChosenDrink),
+    // everyone else gets the global "a swap happened" cue -- ToggleGameAudio picks per client.
+    [UdonSynced, FieldChangeCallback(nameof(ChosenSwapPlayerIndex))]
+    public int chosenSwapPlayerIndex = -1;
+    public int ChosenSwapPlayerIndex
+    {
+        set
+        {
+            chosenSwapPlayerIndex = value;
+        }
+        get => chosenSwapPlayerIndex;
+    }
+    public int tmpToggleChosenSwap = 0;
+    [UdonSynced, FieldChangeCallback(nameof(ToggleChosenSwap))]
+    public int toggleChosenSwap = 0;
+    public int ToggleChosenSwap
+    {
+        set
+        {
+            toggleChosenSwap = value;
+        }
+        get => toggleChosenSwap;
+    }
+    public int tmpToggleSwapHappened = 0;
+    [UdonSynced, FieldChangeCallback(nameof(ToggleSwapHappened))]
+    public int toggleSwapHappened = 0;
+    public int ToggleSwapHappened
+    {
+        set
+        {
+            toggleSwapHappened = value;
+        }
+        get => toggleSwapHappened;
+    }
     // Bumped to refresh piece positions WITHOUT starting the dice timer (used to show a
     // player on the space they landed before an interactive choice resolves).
     public int tmpBoardVisualRefresh = 0;
@@ -787,7 +821,7 @@ public class GameVariables_BoardGame : UdonSharpBehaviour
         else
         {
             //updatePlayerCamerasOnSpace.ClearAllSpacesOfPictures();
-            gameController.diceObjectInteract.SetActive(false);
+            gameController.DisableDiceObjectInteract();
             updateSpaces.ClearOutlineSpaces();
         }
         if (tmpWinnerDetected != WinnerDetected && hasLoadedForFirstTime)

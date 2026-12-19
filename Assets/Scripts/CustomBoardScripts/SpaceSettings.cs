@@ -19,6 +19,7 @@ public class SpaceSettings : UdonSharpBehaviour
     public bool MissTurn;
     public bool DrinkWithHost;
     public bool ChooseSomeoneToDrink;
+    public bool ChooseSwap;
     public bool GirlsDrink;
     public bool GuysDrink;
     public bool PatriotsDrink;

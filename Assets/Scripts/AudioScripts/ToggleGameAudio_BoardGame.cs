@@ -12,6 +12,8 @@ public class ToggleGameAudio_BoardGame : UdonSharpBehaviour
 
     public GameObject ChooseSomeoneToDrink;
     public GameObject ChosenToDrink; // played to the player who was picked ("you've been chosen to drink")
+    public GameObject ChosenToSwap;  // played to the player who was picked for a choose-swap ("you got swapped")
+    public GameObject SwapHappened;  // played to everyone else when a choose-swap resolves
     public GameObject LeaderDrink;   // played to the leader knocked back on a leader-move-back-and-drink space
     public GameObject Drink;
     public GameObject DrinkWithHost;
@@ -52,6 +54,8 @@ public class ToggleGameAudio_BoardGame : UdonSharpBehaviour
             gameVariables.tmpToggleMissTurn = gameVariables.ToggleMissTurn;
             gameVariables.tmpToggleLeaderDrink = gameVariables.ToggleLeaderDrink;
             gameVariables.tmpToggleChosenDrink = gameVariables.ToggleChosenDrink;
+            gameVariables.tmpToggleChosenSwap = gameVariables.ToggleChosenSwap;
+            gameVariables.tmpToggleSwapHappened = gameVariables.ToggleSwapHappened;
         }
         else
         {
@@ -84,6 +88,8 @@ public class ToggleGameAudio_BoardGame : UdonSharpBehaviour
                 gameVariables.tmpToggleMissTurn = gameVariables.ToggleMissTurn;
                 gameVariables.tmpToggleLeaderDrink = gameVariables.ToggleLeaderDrink;
                 gameVariables.tmpToggleChosenDrink = gameVariables.ToggleChosenDrink;
+                gameVariables.tmpToggleChosenSwap = gameVariables.ToggleChosenSwap;
+                gameVariables.tmpToggleSwapHappened = gameVariables.ToggleSwapHappened;
                 return;
             }
             else if (gameVariables.tmpSwapWithFirstIncrement != gameVariables.SwapWithFirstIncrement)
@@ -93,6 +99,18 @@ public class ToggleGameAudio_BoardGame : UdonSharpBehaviour
             else if(gameVariables.tmpSwapWithLastIncrement != gameVariables.SwapWithLastIncrement)
             {
                 ToggleGameObject(SwapWithLast);
+            }
+            // Choose-swap resolve: both toggles bump in the same write, and this chain is
+            // exclusive per client -- so the swapped target's personal cue is checked FIRST
+            // (they hear only that), and everyone else falls through to the global cue.
+            else if (gameVariables.tmpToggleChosenSwap != gameVariables.ToggleChosenSwap
+                     && gameVariables.ChosenSwapPlayerIndex == playerLists.selfIndex)
+            {
+                ToggleGameObject(ChosenToSwap);
+            }
+            else if (gameVariables.tmpToggleSwapHappened != gameVariables.ToggleSwapHappened)
+            {
+                ToggleGameObject(SwapHappened);
             }
             else if (gameVariables.tmpToggleChooseSomeoneToDrink != gameVariables.ToggleChooseSomeoneToDrink)
             {
@@ -208,6 +226,8 @@ public class ToggleGameAudio_BoardGame : UdonSharpBehaviour
             gameVariables.tmpToggleLeaderDrink = gameVariables.ToggleLeaderDrink;
             gameVariables.tmpSwapWithFirstIncrement = gameVariables.SwapWithFirstIncrement;
             gameVariables.tmpSwapWithLastIncrement = gameVariables.SwapWithLastIncrement;
+            gameVariables.tmpToggleChosenSwap = gameVariables.ToggleChosenSwap;
+            gameVariables.tmpToggleSwapHappened = gameVariables.ToggleSwapHappened;
         }
     }
     void ToggleGameObject(GameObject objectToToggle)

@@ -35,6 +35,10 @@ Top-level systems:
 
 Full game-flow walkthrough (turn loop, dice roll pipeline, mystery resolution, outline + popup + audio sync subsystems) is in the `board-game-project-architecture` skill.
 
+### Scene layout in one paragraph
+
+Everything game-related is under the root `BoardGame` object: `Scripts/` (one GameObject per UdonSharpBehaviour), `Board/` (the physical 49-space board), `CreateCustomBoard/` (per-space data + generation prefabs), `DiceRollerObjects/` (the die and its click target `DiceInteract`), `Cameras/` (64 portrait cameras), `UIBackground1/` (the menu panel), `DisplayUIAnimator/` (current-player display + portrait panels), `Audio/` (one AudioSource per space cue), `WinnerGameObject/`, and `Canvas/` (game log). Seasonal set dressing is a single prefab from `Assets/MapVersions/` instanced at the scene root. The seven `USharpVideo - *` root objects are the music players and the game-start anthem. Object-by-object detail, dormant/temp objects, and open questions: **`docs/scene-guide.md`**. Music player wiring and how to switch it: **`docs/music-player.md`** (editor tool: `BoardGame → Music Player Switcher`).
+
 ### Scene hierarchy contract
 
 Scripts hardcode this layout via `Find()` chains — do not rename:
@@ -73,6 +77,11 @@ Editing a board JSON without regenerating has **no runtime effect**. Schema and 
 - `udonsharp.md` — UdonSharp compile constraints, sync patterns, master-authoritative rule, mystery-space runtime-mutation gotcha, hardcoded rubber-banding magic numbers. Loads on `Assets/**/*.cs`.
 - `editor-scripts.md` — board generation pipeline, clipboard-copy pattern, the three methods every new type touches. Loads on `Assets/Editor/**/*.cs`.
 - `board-json.md` — JSON schema, known type strings, weight conventions, regenerate reminder. Loads on `Assets/BoardGame/BoardDefinitions/**/*.json`.
+
+**Docs** (`docs/`, read when the question is about the scene rather than the code):
+
+- `scene-guide.md` — every root object and every child of `BoardGame`, with status (live / theme / dormant / temp), the fixed child order of a space, where each inspector reference points, and open questions.
+- `music-player.md` — the USharpVideo instances, how `ToggleMusic` enables one for everyone, the five references that define the active player, and the switcher tool.
 
 **Skills** (`.claude/skills/`, on-demand):
 

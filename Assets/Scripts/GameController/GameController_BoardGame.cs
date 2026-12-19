@@ -16,6 +16,7 @@ public class GameController_BoardGame : UdonSharpBehaviour
     [SerializeField] UpdatePlayerCamerasOnSpace_BoardGame updatePlayerCamerasOnSpace;
     [SerializeField] ToggleGameAudio_BoardGame toggleGameAudio;
     [SerializeField] SpacePopupHUD spacePopupHUD;
+    [SerializeField] RollTimerBar rollTimerBar;
     [SerializeField] PlayerChoiceMenu playerChoiceMenu;
     [SerializeField] PlayerChoiceRelay playerChoiceRelay;
     [SerializeField] GameObject musicPlayerObject;
@@ -41,6 +42,19 @@ public class GameController_BoardGame : UdonSharpBehaviour
 
     bool hasNotRolled = false;
     public float hasNotRolledTimer = 0;
+
+    [Tooltip("TESTING ONLY: when checked, the master is moved to the front of the turn order after the shuffle, so the host always rolls first.")]
+    [SerializeField] bool masterRollsFirst = false;
+
+    // The dice interact is saved ACTIVE in the scene, and nothing used to turn it off at world
+    // load -- so on the FIRST game of a session, player 0 could click the dice immediately at
+    // game start, before the 7s dice timer legitimizes their turn (rolling early, then getting
+    // re-prompted when the timer expired -- mid-choice if they landed on a choose space).
+    // Every enable goes through CheckToUpdateDiceClickerInteract, so off-at-load is always safe.
+    void Start()
+    {
+        DisableDiceObjectInteract();
+    }
     public void EndGame()
     {
         gameVariables.GameStarted = false;
@@ -56,7 +70,7 @@ public class GameController_BoardGame : UdonSharpBehaviour
         playerLists.Shuffled = false;
         gameVariables.GameStarted = false;
         gameVariables.CurrentPlayerIndex = -1;
-        diceObjectInteract.SetActive(false);
+        DisableDiceObjectInteract();
         if (introVideoSync != null) introVideoSync.StopAnimationSynced(); // stop synced intro animation if game ends early
         gameVariables.GameStartIntroPlaying = false; // clear synced intro flag if the game ends early
         DisableGameStartIntro();
@@ -70,6 +84,10 @@ public class GameController_BoardGame : UdonSharpBehaviour
     public void StartGameStartIntroMaster()
     {
         if (gameStartIntroObject == null) return;
+        // Intro disabled via duration: skip entirely. Toggling the flag with a ~0s window
+        // would fire the end-of-intro dice enable at t=0, letting the first player roll
+        // before the 7s dice timer -- the early-roll/re-prompt bug.
+        if (gameStartIntroSeconds <= 0f) return;
         if (!Networking.LocalPlayer.isMaster) return;
         gameVariables.GameStartIntroPlaying = true;
         gameVariables.RequestSerialization();
@@ -129,6 +147,21 @@ public class GameController_BoardGame : UdonSharpBehaviour
             {
                 DataList tempList = Shuffle(playerLists.playersInGameDataList);
                 playerLists.playersInGameDataList = tempList;
+                if (masterRollsFirst)
+                {
+                    // TESTING ONLY: swap the master to slot 0 post-shuffle. Runs before the
+                    // status/name lists are built below, so those stay aligned.
+                    for (int i = 0; i < playerLists.playersInGameDataList.Count; i++)
+                    {
+                        if (Convert.ToInt32(playerLists.playersInGameDataList[i].ToString()) == Networking.LocalPlayer.playerId)
+                        {
+                            DataToken masterToken = playerLists.playersInGameDataList[i];
+                            playerLists.playersInGameDataList[i] = playerLists.playersInGameDataList[0];
+                            playerLists.playersInGameDataList[0] = masterToken;
+                            break;
+                        }
+                    }
+                }
                 for (int i = 0; i < playerLists.playersInGameDataList.Count; i++)
                 {
                     playerLists.playerStatusInGameDataList.Add((int)PlayerInGameStatus.Connected);
@@ -232,6 +265,7 @@ public class GameController_BoardGame : UdonSharpBehaviour
             hasNotRolled = false;
             hasNotRolledTimer = 0;
             if (spacePopupHUD != null) spacePopupHUD.DismissPopup();
+            if (rollTimerBar != null) rollTimerBar.StopRollTimer();
             SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.Owner, "RollDiceMaster");
         }
     }
@@ -262,6 +296,16 @@ public class GameController_BoardGame : UdonSharpBehaviour
             DisableDiceObjectInteract(); // keep the dice off until the intro finishes
             return;
         }
+        // A choose-a-player prompt is pending: the turn is paused and CurrentPlayerIndex still
+        // points at the chooser, so a stray dice-enable here (dice-timer expiry or intro-end
+        // arriving late on the first turn) would re-show "Roll the Dice!" + restart the roll
+        // timer mid-choice. Resolve sets ChoosingPlayerIndex back to -1 before NextPlayer, so
+        // the next turn's check passes normally.
+        if (gameVariables.ChoosingPlayerIndex >= 0)
+        {
+            DisableDiceObjectInteract();
+            return;
+        }
         if (gameVariables.gameStarted && gameVariables.ReceivedGameStartedValues && playerLists.ReceivedGameStartedValues)
         {
             //Debug.Log("Checking For Dice Clicker Update");
@@ -274,6 +318,7 @@ public class GameController_BoardGame : UdonSharpBehaviour
                 diceObjectInteract.SetActive(true);
                 hasNotRolled = true;
                 if (spacePopupHUD != null) spacePopupHUD.ShowPersistentPopup("Roll the Dice!");
+                if (rollTimerBar != null) rollTimerBar.StartRollTimer();
             }
             else
             {
@@ -464,7 +509,7 @@ public class GameController_BoardGame : UdonSharpBehaviour
         // Announce the landing (the post-choice "X chose Y" popup is separate, in ResolveChooseDrink).
         string chooserName = playerLists.playerNamesInGameDataList[gameVariables.CurrentPlayerIndex].String;
         gameVariables.PopupMessage = mode == 1
-            ? chooserName + " landed on Swap!"
+            ? chooserName + " landed on Choose Player to Swap!"
             : chooserName + " landed on Choose Someone to Drink!";
         gameVariables.PopupTargetPlayerIndex = -1;
         gameVariables.PopupExcludePlayerIndex = gameVariables.CurrentPlayerIndex; // chooser has the menu, skip the redundant popup
@@ -505,6 +550,53 @@ public class GameController_BoardGame : UdonSharpBehaviour
         // own write -- so hide master's local menu directly (symmetric to StartChoosePrompt's
         // ShowForLocalChooser). Without this the menu lingers when master is the chooser and the
         // pick times out. Idempotent when master isn't the chooser (menu already hidden).
+        if (playerChoiceMenu != null) playerChoiceMenu.HideMenu();
+
+        NextPlayer(); // advances, reassigns relay ownership, and serializes everything above
+    }
+
+    // Master applies a swap choice (mode 1): trade spaces with the picked player, notify
+    // everyone, fire the direction-appropriate swap cues, then advance. The chooser does NOT
+    // re-trigger the effect of the space they arrive on (deliberate MVP: swap, then move on).
+    public void ResolveChooseSwap(int targetIndex)
+    {
+        int chooserIndex = gameVariables.CurrentPlayerIndex;
+        if (targetIndex < 0 || targetIndex >= playerLists.playerNamesInGameDataList.Count
+            || targetIndex == chooserIndex
+            || Convert.ToInt32(playerLists.playerStatusInGameDataList[targetIndex].ToString()) > 0)
+        {
+            targetIndex = PickRandomOtherPlayer(chooserIndex);
+        }
+
+        // Solo game (or no eligible target): nothing to swap with, just close out the turn.
+        if (targetIndex != chooserIndex)
+        {
+            int chooserSpace = Convert.ToInt32(gameVariables.playerSpaceDataList[chooserIndex].ToString());
+            int targetSpace = Convert.ToInt32(gameVariables.playerSpaceDataList[targetIndex].ToString());
+            gameVariables.playerSpaceDataList[chooserIndex] = targetSpace;
+            gameVariables.playerSpaceDataList[targetIndex] = chooserSpace;
+
+            string chooserName = playerLists.playerNamesInGameDataList[chooserIndex].String;
+            string targetName = playerLists.playerNamesInGameDataList[targetIndex].String;
+            string msg = chooserName + " swapped places with " + targetName + "!";
+
+            gameVariables.LogEvent(chooserName + " chose " + targetName + " to swap: " + chooserSpace + " <-> " + targetSpace);
+            gameVariables.PopupMessage = msg;
+            gameVariables.PopupTargetPlayerIndex = -1; // everyone sees who was chosen
+            gameVariables.PopupExcludePlayerIndex = -1;
+            gameVariables.PopupIncrement++;
+
+            // Audio: the swapped target gets a personal "you got swapped" cue, everyone else
+            // gets the global swap-happened cue. Both bump in this one write; ToggleGameAudio's
+            // exclusive chain picks the right one per client (target branch is checked first).
+            gameVariables.ChosenSwapPlayerIndex = targetIndex;
+            gameVariables.ToggleChosenSwap++;
+            gameVariables.ToggleSwapHappened++;
+        }
+
+        gameVariables.ChoosingPlayerIndex = -1; // force any open menus to hide
+        gameVariables.ChoosePromptIncrement++;
+        // Same master-doesn't-deserialize-its-own-write reasoning as ResolveChooseDrink.
         if (playerChoiceMenu != null) playerChoiceMenu.HideMenu();
 
         NextPlayer(); // advances, reassigns relay ownership, and serializes everything above
@@ -781,6 +873,9 @@ public class GameController_BoardGame : UdonSharpBehaviour
     public void DisableDiceObjectInteract()
     {
         diceObjectInteract.SetActive(false);
+        // Not this client's turn to roll (or the game ended/intro started) -- kill the
+        // roll countdown and its pressure audio along with the dice.
+        if (rollTimerBar != null) rollTimerBar.StopRollTimer();
     }
     public void TurnOnMusicPlayer()
     {

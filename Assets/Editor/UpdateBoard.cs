@@ -137,6 +137,7 @@ public class UpdateBoard : MonoBehaviour
         ss.MissTurn = false;
         ss.DrinkWithHost = false;
         ss.ChooseSomeoneToDrink = false;
+        ss.ChooseSwap = false;
         ss.GirlsDrink = false;
         ss.GuysDrink = false;
         ss.PatriotsDrink = false;
@@ -182,6 +183,7 @@ public class UpdateBoard : MonoBehaviour
         else if (type == "drinkWhatYouRoll") ss.DrinkWhatYouRoll = true;
         else if (type == "drinkWithHost") ss.DrinkWithHost = true;
         else if (type == "chooseSomeoneToDrink") ss.ChooseSomeoneToDrink = true;
+        else if (type == "chooseSwap") ss.ChooseSwap = true;
         else if (type == "girlsDrink") ss.GirlsDrink = true;
         else if (type == "guysDrink") ss.GuysDrink = true;
         else if (type == "patriotsDrink") ss.PatriotsDrink = true;
@@ -315,6 +317,11 @@ public class UpdateBoard : MonoBehaviour
             string addAnd = normalText != "" ? " and " : "";
             normalText = normalText + addAnd + textSettings.ChooseSomeoneToDrinkText;
         }
+        if (spaceSettings.ChooseSwap)
+        {
+            string addAnd = normalText != "" ? " and " : "";
+            normalText = normalText + addAnd + textSettings.ChooseSwapText;
+        }
         if (spaceSettings.GirlsDrink)
         {
             string addAnd = normalText != "" ? " and " : "";
@@ -367,6 +374,7 @@ public class UpdateBoard : MonoBehaviour
         if (spaceSettings.MissTurn) return imageSettings.MissTurnMat;
         if (spaceSettings.DrinkWithHost) return imageSettings.DrinkWithHostMat;
         if (spaceSettings.ChooseSomeoneToDrink) return imageSettings.ChooseSomeoneToDrinkMat;
+        if (spaceSettings.ChooseSwap) return imageSettings.ChooseSwapMat;
         if (spaceSettings.GirlsDrink) return imageSettings.GirlsDrinkMat;
         if (spaceSettings.GuysDrink) return imageSettings.GuysDrinkMat;
         if (spaceSettings.PatriotsDrink) return imageSettings.PatriotsDrinkMat;

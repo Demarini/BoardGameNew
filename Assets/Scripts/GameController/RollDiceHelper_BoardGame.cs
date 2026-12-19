@@ -15,6 +15,8 @@ public class RollDiceHelper_BoardGame : UdonSharpBehaviour
     float timer = 0;
     [Tooltip("TESTING ONLY: when checked, the next roll instantly wins the game for the current player (used to test the Winner GameObject).")]
     [SerializeField] bool winInOneRoll = false;
+    [Tooltip("TESTING ONLY: 1-6 forces EVERY roll to this value and skips the rubber-banding rerolls (e.g. 3 to land the first roll on ChooseSwapTest's first swap space). 0 = normal rolls.")]
+    [SerializeField] int forceRollValue = 0;
 
     [Header("Winner eligibility (reroll off the finish)")]
     [Tooltip("Players cannot win until this many seconds have elapsed. Set to 0 to allow winning immediately. (Was hardcoded to 1800 = 30 min.)")]
@@ -44,7 +46,7 @@ public class RollDiceHelper_BoardGame : UdonSharpBehaviour
             if (choiceTimer > choiceTimeout)
             {
                 Debug.Log("[RollDiceHelper] Choice timed out, master auto-resolving.");
-                OnChooseResolved(-1); // -1 => ResolveChooseDrink picks a random eligible player
+                OnChooseResolved(-1); // -1 => the resolve picks a random eligible player
             }
         }
     }
@@ -226,10 +228,18 @@ public class RollDiceHelper_BoardGame : UdonSharpBehaviour
         if (Networking.LocalPlayer.isMaster)
         {
             //int randomRoll = GetRandomRoll(1, 6);
-            int randomRoll = CalculateWeightedRoll(100, 100, 100, 100, 100, 100);
-            randomRoll = RerollForHugeLeader(randomRoll);
-            randomRoll = RerollIfInLoop(randomRoll);
-            randomRoll = RerollForFinalSpaceConditions(randomRoll);
+            int randomRoll;
+            if (forceRollValue >= 1 && forceRollValue <= 6)
+            {
+                randomRoll = forceRollValue;
+            }
+            else
+            {
+                randomRoll = CalculateWeightedRoll(100, 100, 100, 100, 100, 100);
+                randomRoll = RerollForHugeLeader(randomRoll);
+                randomRoll = RerollIfInLoop(randomRoll);
+                randomRoll = RerollForFinalSpaceConditions(randomRoll);
+            }
 
             //int finalLandingSpace = gameController.CalculateLandingSpace(randomRoll, Convert.ToInt32(gameVariables.playerSpaceDataList[gameVariables.CurrentPlayerIndex].ToString()));
 
@@ -450,6 +460,14 @@ public class RollDiceHelper_BoardGame : UdonSharpBehaviour
             gameController.StartChoosePrompt(0); // mode 0 = choose someone to drink
             return;
         }
+        if (spaceSetting.ChooseSwap)
+        {
+            Debug.Log("[RollDiceHelper] Choose-swap space, pausing for input.");
+            waitingForChoice = true;
+            choiceTimer = 0;
+            gameController.StartChoosePrompt(1); // mode 1 = choose someone to swap with
+            return;
+        }
 
         int leaderMoveBackTarget = gameController.ProcessLeaderMoveBack(spaceSetting);
         gameController.ProcessLandingLog(spaceSetting, finalLandingSpace);
@@ -473,8 +491,15 @@ public class RollDiceHelper_BoardGame : UdonSharpBehaviour
     {
         if (!waitingForChoice || !Networking.LocalPlayer.isMaster) return;
         waitingForChoice = false;
-        Debug.Log($"[RollDiceHelper] Choice resolved, target={targetIndex}");
-        gameController.ResolveChooseDrink(targetIndex);
+        Debug.Log($"[RollDiceHelper] Choice resolved, target={targetIndex}, mode={gameVariables.ChooseMode}");
+        if (gameVariables.ChooseMode == 1)
+        {
+            gameController.ResolveChooseSwap(targetIndex);
+        }
+        else
+        {
+            gameController.ResolveChooseDrink(targetIndex);
+        }
         updateSpaces.UpdateOutlineSpaces();
     }
     private int GetRandomRoll(int min, int max)
