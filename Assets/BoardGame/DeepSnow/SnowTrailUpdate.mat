@@ -35,7 +35,7 @@ Material:
     m_Floats:
     - _BelowGround: 0.03
     - _RefillBoost: 1
-    - _RefillSeconds: 66.666664
+    - _RefillSeconds: 333.3333
     - _Soften: 1
     m_Colors:
     - _AreaDirection: {r: 1, g: -1, b: 0, a: 0}

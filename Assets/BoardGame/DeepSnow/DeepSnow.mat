@@ -33,7 +33,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _EdgeSoftness: 0.05
+    - _EdgeSoftness: 0.07
     - _Glossiness: 0.2
     - _MaxHeight: 1
     - _MinThickness: 0.02

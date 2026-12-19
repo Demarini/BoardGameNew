@@ -15,5 +15,6 @@
     "ClearMargin": 0.10000000149011612,
     "ClearRamp": 0.6000000238418579,
     "RimRamp": 1.5,
-    "RefillSeconds": 10.0
+    "RefillSeconds": 50.0,
+    "EdgeSoftness": 0.07000000029802323
 }
