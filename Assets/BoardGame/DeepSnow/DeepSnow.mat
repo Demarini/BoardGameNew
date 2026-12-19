@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DeepSnow
+  m_Shader: {fileID: 4800000, guid: 6a01ed037c719f641987741782b808b6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _HeightMap:
+        m_Texture: {fileID: 2800000, guid: f5ad34d9dfb7802498f00add32bdc509, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Trail:
+        m_Texture: {fileID: 8600000, guid: 4cc0032e81bb1424eb0d4d6045f299be, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _EdgeSoftness: 0.05
+    - _Glossiness: 0.2
+    - _MaxHeight: 1
+    - _MinThickness: 0.02
+    - _PackedDepth: 0.08
+    - _ShapeSoftness: 0.075
+    - _SnowHeight: 0.15
+    m_Colors:
+    - _Area: {r: 4.9500017, g: 6.1599965, b: 36, a: 0}
+    - _AreaDirection: {r: 1, g: -1, b: 0, a: 0}
+    - _Color: {r: 0.93, g: 0.96, b: 1, a: 1}
+    - _PackedColor: {r: 0.72, g: 0.8, b: 0.92, a: 1}
+  m_BuildTextureStacks: []

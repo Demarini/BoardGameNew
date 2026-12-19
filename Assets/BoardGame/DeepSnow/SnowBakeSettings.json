@@ -1,0 +1,19 @@
+{
+    "MaxHeight": 1.0,
+    "BaseDepth": 0.5,
+    "RollSize": 3.5,
+    "RollAmount": 0.07000000029802323,
+    "RippleSize": 0.8999999761581421,
+    "RippleAmount": 0.014999999664723874,
+    "DriftLength": 5.0,
+    "DriftWidth": 1.600000023841858,
+    "DriftAmount": 0.33400002121925356,
+    "DriftCoverage": 0.44999998807907107,
+    "WindAngle": 30.0,
+    "TrunkPile": 0.10000000149011612,
+    "TrunkPileReach": 0.44999998807907107,
+    "ClearMargin": 0.10000000149011612,
+    "ClearRamp": 0.6000000238418579,
+    "RimRamp": 1.5,
+    "RefillSeconds": 10.0
+}

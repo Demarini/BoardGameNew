@@ -60,6 +60,9 @@ public class ShootingStar : UdonSharpBehaviour
         get => starCount;
     }
 
+    // Set by the Blizzard script while the sky is covered: no star is drawn.
+    [HideInInspector] public bool suppressed = false;
+
     float delayTimer = 0f;
     float nextDelay = 0f;
 
@@ -130,6 +133,7 @@ public class ShootingStar : UdonSharpBehaviour
     {
         VRCPlayerApi localPlayer = Networking.LocalPlayer;
         if (localPlayer == null) return;
+        if (suppressed) return;
 
         // Which way the player is facing, flattened to a compass heading.
         VRCPlayerApi.TrackingData head = localPlayer.GetTrackingData(VRCPlayerApi.TrackingDataType.Head);
