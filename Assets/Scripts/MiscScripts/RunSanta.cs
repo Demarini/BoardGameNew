@@ -11,6 +11,8 @@ public class RunSanta : UdonSharpBehaviour
     public float santaTimer = 0;
 
 
+    // The setter drives the animator directly: it runs on the master when the value is
+    // assigned, and on every other client when the synced value arrives.
     [UdonSynced, FieldChangeCallback(nameof(SantaAnim))]
     public int santaAnim = 0;
     public int SantaAnim
@@ -18,12 +20,10 @@ public class RunSanta : UdonSharpBehaviour
         set
         {
             santaAnim = value;
-            //Debug.Log("Shuffled Updated");
-            //Debug.Log(shuffled);
+            santaAnimController.SetInteger("SantaMov", value);
         }
         get => santaAnim;
     }
-    public int tmpSantaAnim = 0;
 
     private void Start()
     {
@@ -31,7 +31,6 @@ public class RunSanta : UdonSharpBehaviour
         {
             SantaAnim++;
             RequestSerialization();
-            Debug.Log("UpdateDd santa anim start");
         }
     }
     private void Update()
@@ -55,28 +54,6 @@ public class RunSanta : UdonSharpBehaviour
             {
                 santaTimer = Time.deltaTime + santaTimer;
             }
-        }
-        else
-        {
-            Debug.Log("Not master lol");
-        }
-    }
-    public override void OnPreSerialization()
-    {
-        Debug.Log("On Preserialization");
-        if (tmpSantaAnim != SantaAnim)
-        {
-            Debug.Log("Updating Animation");
-            santaAnimController.SetInteger("SantaMov", SantaAnim);
-            tmpSantaAnim = SantaAnim;
-        }
-    }
-    public override void OnDeserialization()
-    {
-        if(tmpSantaAnim != SantaAnim)
-        {
-            santaAnimController.SetInteger("SantaMov", SantaAnim);
-            tmpSantaAnim = SantaAnim;
         }
     }
 }
