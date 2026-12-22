@@ -4,6 +4,9 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon;
 
+// Nothing here is synced: each player times their own flames. Declared so the four flame
+// machines are not networked objects.
+[UdonBehaviourSyncMode(BehaviourSyncMode.None)]
 public class AnimateFlames : UdonSharpBehaviour
 {
     public float PeriodMin = 2f;

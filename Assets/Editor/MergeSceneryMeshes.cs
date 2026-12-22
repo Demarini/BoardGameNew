@@ -45,6 +45,35 @@ public static class MergeSceneryMeshes
         RunOnSelection("IceFloeLow", "MergedIceFloes_", null);
     }
 
+    // New Year's stage set. Everything stays in place with its renderer off: some of it has
+    // colliders, scripts or particle systems on the same object.
+    static readonly string[] NewYearsPrefixes = { "Truss01", "Speakers01", "SmokeMachine01", "FlameMachine01" };
+
+    [MenuItem("BoardGame/Merge New Year's Stage Set")]
+    static void MergeNewYearsMenu()
+    {
+        GameObject selected = Selection.activeGameObject;
+        string prefabPath = selected == null ? null : GetPrefabAssetPath(selected);
+        if (prefabPath == null)
+        {
+            EditorUtility.DisplayDialog("Merge Scenery", "Select the NewYears prefab instance first.", "OK");
+            return;
+        }
+        string result = MergeNewYearsInPrefab(prefabPath);
+        Debug.Log("[MergeSceneryMeshes] " + result);
+        EditorUtility.DisplayDialog("Merge Scenery", result, "OK");
+    }
+
+    public static string MergeNewYearsInPrefab(string prefabPath)
+    {
+        List<string> results = new List<string>();
+        foreach (string prefix in NewYearsPrefixes)
+        {
+            results.Add(MergeInPrefab(prefabPath, prefix, "Merged" + prefix + "_", null, true));
+        }
+        return string.Join("\n\n", results);
+    }
+
     // Entry points for a specific prefab asset (used from scripts).
     public static string MergeBaublesInPrefab(string prefabPath)
     {
@@ -107,13 +136,13 @@ public static class MergeSceneryMeshes
     }
 
     /// <summary>Opens the prefab asset, merges, and saves it.</summary>
-    static string MergeInPrefab(string prefabPath, string sourcePrefix, string mergedPrefix, string originalsHolder)
+    static string MergeInPrefab(string prefabPath, string sourcePrefix, string mergedPrefix, string originalsHolder, bool keepShadows = false)
     {
         GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
         try
         {
             string label = Path.GetFileNameWithoutExtension(prefabPath);
-            string result = MergeUnder(root.transform, label, sourcePrefix, mergedPrefix, originalsHolder);
+            string result = MergeUnder(root.transform, label, sourcePrefix, mergedPrefix, originalsHolder, keepShadows);
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             return result + "\nSaved " + prefabPath;
         }
@@ -123,7 +152,9 @@ public static class MergeSceneryMeshes
         }
     }
 
-    static string MergeUnder(Transform root, string label, string sourcePrefix, string mergedPrefix, string originalsHolder)
+    /// <param name="keepShadows">True: the merged mesh casts and receives shadows as the first
+    /// original does. False: it casts none (right for small decorations).</param>
+    static string MergeUnder(Transform root, string label, string sourcePrefix, string mergedPrefix, string originalsHolder, bool keepShadows = false)
     {
         // Sources include originals already processed by an earlier run (parked in the holder, or
         // with their renderer off). Merged outputs are excluded.
@@ -175,7 +206,8 @@ public static class MergeSceneryMeshes
             merged.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = merged.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.shadowCastingMode = keepShadows ? group.First().shadowCastingMode : ShadowCastingMode.Off;
+            if (keepShadows) renderer.receiveShadows = group.First().receiveShadows;
 
             lines.Add(group.Count() + " x " + material.name + " -> " + mesh.vertexCount + " verts");
         }
@@ -214,6 +246,13 @@ public static class MergeSceneryMeshes
         List<Vector3> normals = new List<Vector3>();
         List<Vector2> uvs = new List<Vector2>();
         List<int> triangles = new List<int>();
+        // Tangents are what normal maps are lit with. Only kept when every source has them.
+        List<Vector4> tangents = new List<Vector4>();
+        bool allHaveTangents = renderers.All(r =>
+        {
+            Mesh m = r.GetComponent<MeshFilter>().sharedMesh;
+            return m.tangents.Length == m.vertexCount;
+        });
 
         foreach (MeshRenderer renderer in renderers)
         {
@@ -226,9 +265,15 @@ public static class MergeSceneryMeshes
             Vector3[] srcVertices = source.vertices;
             Vector3[] srcNormals = source.normals;
             Vector2[] srcUvs = source.uv;
+            Vector4[] srcTangents = allHaveTangents ? source.tangents : null;
 
             for (int i = 0; i < srcVertices.Length; i++)
             {
+                if (allHaveTangents)
+                {
+                    Vector3 t = toRoot.MultiplyVector(srcTangents[i]).normalized;
+                    tangents.Add(new Vector4(t.x, t.y, t.z, mirrored ? -srcTangents[i].w : srcTangents[i].w));
+                }
                 vertices.Add(toRoot.MultiplyPoint3x4(srcVertices[i]));
                 normals.Add(i < srcNormals.Length ? normalMatrix.MultiplyVector(srcNormals[i]).normalized : Vector3.up);
                 uvs.Add(i < srcUvs.Length ? srcUvs[i] : Vector2.zero);
@@ -249,6 +294,7 @@ public static class MergeSceneryMeshes
         mesh.SetVertices(vertices);
         mesh.SetNormals(normals);
         mesh.SetUVs(0, uvs);
+        if (allHaveTangents) mesh.SetTangents(tangents);
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateBounds();
         return mesh;
@@ -271,6 +317,7 @@ public static class MergeSceneryMeshes
         existing.SetVertices(mesh.vertices);
         existing.SetNormals(mesh.normals);
         existing.SetUVs(0, mesh.uv);
+        if (mesh.tangents.Length == mesh.vertexCount) existing.SetTangents(mesh.tangents);
         existing.SetTriangles(mesh.triangles, 0);
         existing.RecalculateBounds();
         existing.UploadMeshData(false);
