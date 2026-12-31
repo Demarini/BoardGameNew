@@ -343,6 +343,14 @@ public class GameVariables_BoardGame : UdonSharpBehaviour
         }
         get => toggleSwapHappened;
     }
+    // Recorded voice lines, for the cues everyone hears (see ToggleGameAudio_BoardGame).
+    // One entry per cue (ToggleGameAudio_BoardGame.CUE_COUNT). The owner fills these in just
+    // before the cue's counter goes out, so every client plays the same person, and a late
+    // joiner or a new master carries on the same rotation.
+    // voiceBag: one bit per person who has not yet been played this round.
+    // voicePick: the person chosen for the latest play, plus one (0 = none yet).
+    [UdonSynced] public int[] voiceBag = new int[20];
+    [UdonSynced] public int[] voicePick = new int[20];
     // Bumped to refresh piece positions WITHOUT starting the dice timer (used to show a
     // player on the space they landed before an interactive choice resolves).
     public int tmpBoardVisualRefresh = 0;

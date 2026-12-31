@@ -57,6 +57,9 @@ public class PlayerChoiceMenu : UdonSharpBehaviour
     // Same idea for the swap menu (ChooseMode 1). Left null = no sound.
     public GameObject chooseSwapAudio;
 
+    // Plays the two cues above with a recorded voice line. Left null = they play their own clip.
+    public ToggleGameAudio_BoardGame toggleGameAudio;
+
     bool promptLoaded = false;
     int activeButtonCount = 0;
     float choiceBarTimer = 0f;
@@ -149,15 +152,30 @@ public class PlayerChoiceMenu : UdonSharpBehaviour
         // Play the "choose someone to drink" cue locally, only for the drink menu (mode 0).
         // ShowMenu is chooser-only, so exactly the right player hears it. Toggle off->on to
         // retrigger play-on-awake, matching ToggleGameAudio's pattern.
+        // Going through ToggleGameAudio lets it put one of the recorded voice lines on the cue.
         if (gameVariables.ChooseMode == 0 && chooseDrinkAudio != null)
         {
-            chooseDrinkAudio.SetActive(false);
-            chooseDrinkAudio.SetActive(true);
+            if (toggleGameAudio != null)
+            {
+                toggleGameAudio.PlayChooserCue(chooseDrinkAudio, false);
+            }
+            else
+            {
+                chooseDrinkAudio.SetActive(false);
+                chooseDrinkAudio.SetActive(true);
+            }
         }
         else if (gameVariables.ChooseMode == 1 && chooseSwapAudio != null)
         {
-            chooseSwapAudio.SetActive(false);
-            chooseSwapAudio.SetActive(true);
+            if (toggleGameAudio != null)
+            {
+                toggleGameAudio.PlayChooserCue(chooseSwapAudio, true);
+            }
+            else
+            {
+                chooseSwapAudio.SetActive(false);
+                chooseSwapAudio.SetActive(true);
+            }
         }
 
         PopulateButtons();
