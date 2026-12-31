@@ -8359,6 +8359,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
+      propertyPath: Mute
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
       propertyPath: m_Volume
       value: 0.006
       objectReference: {fileID: 0}
@@ -9786,6 +9790,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
+      propertyPath: Mute
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
       propertyPath: m_Volume
       value: 0.006
       objectReference: {fileID: 0}
@@ -11101,6 +11109,10 @@ PrefabInstance:
     - target: {fileID: 2304408, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
+      propertyPath: Mute
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
       propertyPath: m_Volume
@@ -12835,6 +12847,10 @@ PrefabInstance:
     - target: {fileID: 2304408, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
+      propertyPath: Mute
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8252824, guid: f37958a8acbe53b4d935d2ea5dc321d6, type: 3}
       propertyPath: m_Volume
